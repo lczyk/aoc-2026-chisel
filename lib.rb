@@ -111,6 +111,19 @@ module ChiselMachine
 
   def push(value) = push_dir(format("%03d", value))
 
+  def byte_op(op)
+    active_leaves.each do |leaf|
+      dir, file = File.split(leaf)
+      256.times { |v| touch(File.join(dir, format("%03d", v), file)) }
+      FileUtils.rm_f(leaf)
+    end
+    cut(op)
+  end
+
+  def copy4 = byte_op("copy4")
+  def inc4 = byte_op("inc4")
+  def dec4 = byte_op("dec4")
+
   def expand(template, values)
     slot = template.rindex("x")
     values.map do |v|
