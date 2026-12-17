@@ -49,13 +49,13 @@ module ChiselMachine
   def seed_dummies(globs)
     # chisel needs a match for every glob and at least one segment for /**/.
     globs.each do |glob|
-      dummy = glob.sub(%r{\A/\?/\*\*/}, "_/d/").tr("?*", "0")
+      dummy = glob.sub("/?/", "_/").tr("?*", "0")
       touch(File.join(@root, dummy))
     end
   end
 
   def cut(op, slice = nil)
-    path = File.exist?(op) ? File.expand_path(op) : File.join(__dir__, "slices", "#{op}.yaml")
+    path = File.join(__dir__, "slices", "#{op}.yaml")
     doc = YAML.safe_load_file(path)
     pkg = doc.fetch("package")
     slices = doc.fetch("slices")
@@ -90,7 +90,7 @@ module ChiselMachine
   end
 
   def join
-    leaves.each { |leaf| FileUtils.mv(leaf, leaf.chop) unless leaf[-2] == "." }
+    leaves.each { |leaf| FileUtils.mv(leaf, leaf.chop) }
   end
 
   def enter
@@ -98,34 +98,18 @@ module ChiselMachine
   end
 
   def narrow
-    leaves.each do |leaf|
-      raise "narrow requires depth >= 2 (got #{File.basename(leaf)})" if File.extname(leaf).length < 4
-      FileUtils.mv(leaf, leaf[0...-2] + leaf[-1])
-    end
+    leaves.each { |leaf| FileUtils.mv(leaf, leaf[0...-2] + leaf[-1]) }
   end
 
-  def move_stack
+  def push_dir(name)
     active_leaves.each do |leaf|
-      id, *stack = record(leaf)
-      yield stack
-      dir = File.join(@root, "x", id, *stack)
-      next if dir == File.dirname(leaf)
+      dir = File.join(File.dirname(leaf), name)
       FileUtils.mkdir_p(dir)
       FileUtils.mv(leaf, dir)
     end
   end
 
-  def push(value)
-    move_stack { |stack| stack << format("%03d", value) }
-  end
-
-  def collapse(count = 2)
-    move_stack do |stack|
-      top = stack.pop
-      stack.pop(count)
-      stack << top
-    end
-  end
+  def push(value) = push_dir(format("%03d", value))
 
   def expand(template, values)
     slot = template.rindex("x")
@@ -152,12 +136,12 @@ module ChiselMachine
   def tidy
     leaves.each do |leaf|
       target = File.join(File.dirname(leaf), "xxx#{File.extname(leaf)}")
-      FileUtils.mv(leaf, target) unless leaf == target
+      File.rename(leaf, target)
     end
   end
 
   def arithmetic(op)
-    move_stack { |stack| stack << "xxx" }
+    push_dir("xxx")
     %w[xxd xdx dxx].each do |slice|
       fill("0".."1", result: true)
       cut(op, slice)
@@ -179,6 +163,7 @@ module ChiselMachine
   end
 
   def lt = predicate("lt", "0".."1")
+  def lt_ends = predicate("lt-ends", "0".."1")
   def div3 = predicate("div3", "0".."2")
 
   def div5

@@ -4,12 +4,10 @@ $stdout.sync = true
 n = $stdin.gets.to_i
 
 ChiselMachine.reset
-ChiselMachine.put("fb", n, 1)
-
-
+ChiselMachine.put("fb", n, 0, 1)
 
 loop do
-  ChiselMachine.lt
+  ChiselMachine.lt_ends
   break if ChiselMachine.any_active?
   ChiselMachine.join
 
@@ -33,5 +31,4 @@ loop do
 
   ChiselMachine.push(1)
   ChiselMachine.add
-  ChiselMachine.collapse(2)
 end
