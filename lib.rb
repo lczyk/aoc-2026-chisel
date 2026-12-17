@@ -111,14 +111,20 @@ module ChiselMachine
 
   def push(value) = push_dir(format("%03d", value))
 
-  def byte_op(op)
+  def byte_op(op, candidates = 256)
     active_leaves.each do |leaf|
       dir, file = File.split(leaf)
-      256.times { |v| touch(File.join(dir, format("%03d", v), file)) }
+      candidates.times { |v| touch(File.join(dir, format("%03d", v), file)) }
       FileUtils.rm_f(leaf)
     end
     cut(op)
   end
+
+  def copy2 = byte_op("copy2")
+  def inc2 = byte_op("inc2")
+  def dec2 = byte_op("dec2")
+  def inc2_mod4 = byte_op("inc2-mod4", 4)
+  def dec2_mod4 = byte_op("dec2-mod4", 4)
 
   def copy4 = byte_op("copy4")
   def inc4 = byte_op("inc4")

@@ -1,0 +1,12 @@
+package: inc2-mod4
+
+archive: chisel-proxy
+
+slices:
+  inc2-mod4:
+    contents:
+      "/?/**/000/???/001/xxx.*t":
+      "/?/**/001/???/002/xxx.*t":
+      "/?/**/002/???/003/xxx.*t":
+      "/?/**/003/???/000/xxx.*t":
+      "/?/**/xxx.*f":
