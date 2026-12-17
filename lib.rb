@@ -13,7 +13,7 @@ module ChiselMachine
   def reset
     FileUtils.rm_rf([ROOTFS1, ROOTFS2])
     @root = ROOTFS1
-    FileUtils.mkdir_p(File.join(@root, "x"))
+    FileUtils.mkdir_p(@root)
   end
 
   def touch(path)
@@ -23,18 +23,18 @@ module ChiselMachine
 
   def put(id, *values)
     stack = values.map { |v| format("%03d", v) }
-    touch(File.join(@root, "x", id.to_s, *stack, "xxx.t"))
+    touch(File.join(@root, id.to_s, *stack, "xxx.t"))
   end
 
   def leaves
-    Dir.glob(File.join(@root, "x", "**", "*")).select { |path| File.file?(path) }.sort
+    Dir.glob(File.join(@root, "**", "*")).select { |path| File.file?(path) }.sort
   end
 
   def active_leaves = leaves.grep(/t\z/)
   def any_active? = active_leaves.any?
 
   def record(leaf)
-    File.dirname(leaf).delete_prefix("#{@root}/x/").split("/")
+    File.dirname(leaf).delete_prefix("#{@root}/").split("/")
   end
 
   def active_ids = active_leaves.map { |leaf| record(leaf).first }
@@ -49,8 +49,8 @@ module ChiselMachine
   def seed_dummies(globs)
     # chisel needs a match for every glob and at least one segment for /**/.
     globs.each do |glob|
-      dummy = glob.sub("/?/", "_/").tr("?*", "0")
-      touch(File.join(@root, dummy))
+      dummy = glob.split("/", 3).last.tr("?*", "0")
+      touch(File.join(@root, "_", dummy))
     end
   end
 
