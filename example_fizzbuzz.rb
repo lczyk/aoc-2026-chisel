@@ -26,7 +26,7 @@ loop do
   elsif buzz
     puts "buzz"
   else
-    puts ChiselMachine.records["fb"].last
+    puts ChiselMachine.lanes["fb"].last
   end
 
   ChiselMachine.push(1)

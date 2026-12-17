@@ -15,7 +15,7 @@ end
 
 # each cell's last two values are its byte and distance from the head.
 ChiselMachine.reset
-4.times { |i| ChiselMachine.put(i, 0, i) }
+4.times { |i| ChiselMachine.put(format("l%02d", i), 0, i) }
 $stdout.binmode.sync = true
 
 pc = 0
@@ -31,7 +31,7 @@ while (op = program[pc])
     when "+" then ChiselMachine.inc2
     when "-" then ChiselMachine.dec2
     when "," then ChiselMachine.push($stdin.getbyte || 0)
-    when "." then $stdout.putc(ChiselMachine.records[ChiselMachine.active_ids.first][-2])
+    when "." then $stdout.putc(ChiselMachine.lanes[ChiselMachine.active_lane_ids.first][-2])
     end
     ChiselMachine.copy2 unless op == "."
     ChiselMachine.join

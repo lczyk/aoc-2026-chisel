@@ -1,8 +1,8 @@
 require_relative "lib"
 
 ChiselMachine.reset
-ChiselMachine.put("r0", 10, 15)
-ChiselMachine.put("r1", 30, 40)
+ChiselMachine.put("l00", 10, 15)
+ChiselMachine.put("l01", 30, 40)
 
 ChiselMachine.enter
 loop do
@@ -15,6 +15,6 @@ loop do
 end
 ChiselMachine.join
 
-ChiselMachine.records.each do |id, log|
+ChiselMachine.lanes.each do |id, log|
   puts "#{id}: #{log.join(" -> ")}"
 end

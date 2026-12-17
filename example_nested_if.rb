@@ -1,11 +1,11 @@
 require_relative "lib"
 
 ChiselMachine.reset
-ChiselMachine.put("r0", 10, 60)
-ChiselMachine.put("r1", 10, 50)
-ChiselMachine.put("r2", 10, 52)
-ChiselMachine.put("r3", 10, 150)
-ChiselMachine.put("r4", 90, 60)
+ChiselMachine.put("l00", 10, 60)
+ChiselMachine.put("l01", 10, 50)
+ChiselMachine.put("l02", 10, 52)
+ChiselMachine.put("l03", 10, 150)
+ChiselMachine.put("l04", 90, 60)
 
 ChiselMachine.lt
   ChiselMachine.branch
@@ -29,6 +29,6 @@ ChiselMachine.flip
   ChiselMachine.sub
 ChiselMachine.join
 
-ChiselMachine.records.each do |id, log|
+ChiselMachine.lanes.each do |id, log|
   puts "#{id}: #{log.join(" -> ")}"
 end

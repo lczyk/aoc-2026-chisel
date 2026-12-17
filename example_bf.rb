@@ -29,7 +29,7 @@ while (op = program[pc])
     when "-" then ChiselMachine.dec4
     when "," then ChiselMachine.push($stdin.getbyte || 0)
     end
-  when "." then $stdout.putc(ChiselMachine.records["bf"].last)
+  when "." then $stdout.putc(ChiselMachine.lanes["bf"].last)
   when "["
     ChiselMachine.branch
     ChiselMachine.cut("nonzero")

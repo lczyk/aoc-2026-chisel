@@ -33,15 +33,15 @@ module ChiselMachine
   def active_leaves = leaves.grep(/t\z/)
   def any_active? = active_leaves.any?
 
-  def record(leaf)
+  def lane(leaf)
     File.dirname(leaf).delete_prefix("#{@root}/").split("/")
   end
 
-  def active_ids = active_leaves.map { |leaf| record(leaf).first }
+  def active_lane_ids = active_leaves.map { |leaf| lane(leaf).first }
 
-  def records
+  def lanes
     leaves.to_h do |leaf|
-      id, *stack = record(leaf)
+      id, *stack = lane(leaf)
       [id, stack.map(&:to_i)]
     end
   end
