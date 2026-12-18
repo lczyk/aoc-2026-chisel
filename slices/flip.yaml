@@ -1,0 +1,10 @@
+package: flip
+
+archive: chisel-proxy
+
+slices:
+  flip:
+    contents:
+      "/**/???.*ttf":
+      "/**/???.*tft":
+      "/**/???.*fff":

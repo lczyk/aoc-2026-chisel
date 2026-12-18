@@ -77,16 +77,15 @@ module ChiselMachine
 
   def branch
     leaves.each do |leaf|
-      FileUtils.touch("#{leaf}f") if leaf.end_with?("t")
-      FileUtils.mv(leaf, leaf + leaf[-1])
+      FileUtils.touch("#{leaf}f")
+      FileUtils.mv(leaf, "#{leaf}t")
     end
   end
 
   def flip
-    leaves.each do |leaf|
-      next unless leaf[-2] == "t"
-      FileUtils.mv(leaf, leaf.chop + (leaf.end_with?("t") ? "f" : "t"))
-    end
+    branch
+    cut("flip")
+    narrow
   end
 
   def join
@@ -101,9 +100,9 @@ module ChiselMachine
     leaves.each { |leaf| FileUtils.mv(leaf, leaf[0...-2] + leaf[-1]) }
   end
 
-  def push_dir(name)
+  def push_dir(name = nil)
     active_leaves.each do |leaf|
-      dir = File.join(File.dirname(leaf), name)
+      dir = File.join(File.dirname(leaf), name || yield)
       FileUtils.mkdir_p(dir)
       FileUtils.mv(leaf, dir)
     end
