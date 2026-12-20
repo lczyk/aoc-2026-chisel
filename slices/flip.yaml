@@ -5,6 +5,6 @@ archive: chisel-proxy
 slices:
   flip:
     contents:
-      "/**/???.*ttf":
-      "/**/???.*tft":
-      "/**/???.*fff":
+      "/**/???/*ttf/":
+      "/**/???/*tft/":
+      "/**/???/*fff/":

@@ -16,25 +16,20 @@ module ChiselMachine
     FileUtils.mkdir_p(@root)
   end
 
-  def touch(path)
-    FileUtils.mkdir_p(File.dirname(path))
-    FileUtils.touch(path)
-  end
-
   def put(id, *values)
     stack = values.map { |v| format("%03d", v) }
-    touch(File.join(@root, id.to_s, *stack, "xxx.t"))
+    FileUtils.mkdir_p(File.join(@root, id.to_s, *stack, "xxx", "t"))
   end
 
   def leaves
-    Dir.glob(File.join(@root, "**", "*")).select { |path| File.file?(path) }.sort
+    Dir.glob(File.join(@root, "*", "**", "[tf]*")).sort
   end
 
   def active_leaves = leaves.grep(/t\z/)
   def any_active? = active_leaves.any?
 
   def lane(leaf)
-    File.dirname(leaf).delete_prefix("#{@root}/").split("/")
+    File.dirname(leaf, 2).delete_prefix("#{@root}/").split("/")
   end
 
   def active_lane_ids = active_leaves.map { |leaf| lane(leaf).first }
@@ -50,7 +45,7 @@ module ChiselMachine
     # chisel needs a match for every glob and at least one segment for /**/.
     globs.each do |glob|
       dummy = glob.split("/", 3).last.tr("?*", "0")
-      touch(File.join(@root, "_", dummy))
+      FileUtils.mkdir_p(File.join(@root, "_", dummy))
     end
   end
 
@@ -77,7 +72,7 @@ module ChiselMachine
 
   def branch
     leaves.each do |leaf|
-      FileUtils.touch("#{leaf}f")
+      Dir.mkdir("#{leaf}f")
       FileUtils.mv(leaf, "#{leaf}t")
     end
   end
@@ -100,21 +95,26 @@ module ChiselMachine
     leaves.each { |leaf| FileUtils.mv(leaf, leaf[0...-2] + leaf[-1]) }
   end
 
-  def push_dir(name = nil)
+  def replace_active_leaves
     active_leaves.each do |leaf|
-      dir = File.join(File.dirname(leaf), name || yield)
-      FileUtils.mkdir_p(dir)
-      FileUtils.mv(leaf, dir)
+      scratch = File.dirname(leaf)
+      Dir.rmdir(leaf)
+      Dir.rmdir(scratch)
+      yield File.dirname(scratch), File.basename(scratch), File.basename(leaf)
+    end
+  end
+
+  def push_dir(name = nil)
+    replace_active_leaves do |dir, scratch, tag|
+      FileUtils.mkdir_p(File.join(dir, name || yield, scratch, tag))
     end
   end
 
   def push(value) = push_dir(format("%03d", value))
 
   def byte_op(op, candidates = 256)
-    active_leaves.each do |leaf|
-      dir, file = File.split(leaf)
-      candidates.times { |v| touch(File.join(dir, format("%03d", v), file)) }
-      FileUtils.rm_f(leaf)
+    replace_active_leaves do |dir, scratch, tag|
+      candidates.times { |v| FileUtils.mkdir_p(File.join(dir, format("%03d", v), scratch, tag)) }
     end
     cut(op)
   end
@@ -139,22 +139,19 @@ module ChiselMachine
   end
 
   def fill(carries, result: false)
-    active_leaves.each do |leaf|
-      dir, file = File.split(leaf)
+    replace_active_leaves do |dir, scratch, tag|
       dirs = result ? expand(dir, "0".."9") : [dir]
-      files = expand(file, carries)
+      rows = expand(scratch, carries)
       dirs.each do |target|
-        FileUtils.mkdir_p(target)
-        files.each { |name| FileUtils.touch(File.join(target, name)) }
+        rows.each { |row| FileUtils.mkdir_p(File.join(target, row, tag)) }
       end
-      FileUtils.rm_f(leaf)
     end
   end
 
   def tidy
     leaves.each do |leaf|
-      target = File.join(File.dirname(leaf), "xxx#{File.extname(leaf)}")
-      File.rename(leaf, target)
+      scratch = File.dirname(leaf)
+      File.rename(scratch, File.join(File.dirname(scratch), "xxx"))
     end
   end
 
